@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="A novel method for 3D world generation from a single input image.">
+  <meta name="keywords" content="3D Generation, Video Generation">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GTA: Advancing Image-to-3D World Generation via Geometry Then Appearance Video Diffusion</title>
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PYVRSFMDRL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-PYVRSFMDRL');
+  </script>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="./static/images/3d.svg">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script defer src="./static/js/index.js"></script>
+</head>
+
+<body>
+
+<!-- =======================
+     Sticky Navbar (Light)
+     ======================= -->
+<nav class="navbar is-fixed-top premium-navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a class="navbar-item premium-brand" href="#">
+      GTA
+    </a>
+
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMain">
+      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </a>
+  </div>
+
+  <div id="navbarMain" class="navbar-menu">
+    <div class="navbar-end">
+      <a class="navbar-item" href="#teaser-sec">Teaser</a>
+      <a class="navbar-item" href="#abstract">Abstract</a>
+      <a class="navbar-item" href="#method">Method</a>
+      <a class="navbar-item" href="#experiments">Experiments</a>
+      <a class="navbar-item" href="#ablation">Ablations</a>
+      <a class="navbar-item" href="#enhancement">Enhancement</a>
+      <a class="navbar-item" href="#applications">Applications</a>
+      <a class="navbar-item" href="#dataeff">Data Efficiency</a>
+      <a class="navbar-item" href="#BibTeX">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+<!-- spacer for fixed navbar -->
+<div style="height: 64px;"></div>
+
+<!-- =======================
+     Hero
+     ======================= -->
+<section class="hero premium-hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">
+            GTA: Advancing Image-to-3D World Generation via Geometry Then Appearance Video Diffusion
+          </h1>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">
+              <a href="https://scholar.google.com/citations?user=MbVZAGQAAAAJ&hl=zh-CN">Hanxin Zhu</a><sup>1</sup>,</span>
+            <span class="author-block">
+              <a>Cong Wang</a><sup>2,3</sup>,</span>
+            <span class="author-block">
+              <a>Peiyan Tu</a><sup>2,5</sup>,</span>
+            <span class="author-block">
+              <a>Jiayi Luo</a><sup>2,6</sup>,</span>
+            <span class="author-block">
+              <a href="https://scholar.google.com/citations?user=P08KU1YAAAAJ&hl=zh-CN">Tianyu He</a>,</span>
+            <span class="author-block">
+              <a href="https://scholar.google.com/citations?user=byaSC-kAAAAJ&hl=zh-CN">Xin Jin</a><sup>2,4</sup>,</span>
+            <span class="author-block">
+              <a href="https://scholar.google.com/citations?user=1ayDJfsAAAAJ&hl=zh-CN">Zhibo Chen</a><sup>1,2</sup>
+            </span>
+          </div>
+
+          <div class="is-size-6 publication-affils">
+            <span class="author-block"><sup>1</sup>University of Science and Technology of China,</span>
+            <span class="author-block"><sup>2</sup>Zhongguancun Academy,</span>
+            <span class="author-block"><sup>3</sup>Institute of Automation, Chinese Academy of Sciences,</span>
+            <span class="author-block"><sup>4</sup>Eastern Institute of Technology,</span>
+            <span class="author-block"><sup>5</sup>Zhejiang University,</span>
+            <span class="author-block"><sup>6</sup>Beihang University</span>
+          </div>
+
+          <div class="column has-text-centered" style="padding-top: 0.5rem;">
+            <div class="publication-links">
+              <!-- Example: enable these when ready -->
+              <!--
+              <span class="link-block">
+                <a href="YOUR_PAPER_PDF" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="YOUR_ARXIV" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+              -->
+              <span class="link-block">
+                <a href="https://github.com/google/nerfies" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code (Coming soon)</span>
+                </a>
+              </span>
+            </div>
+          </div>
+
+          <div class="hero-hint">
+            <span class="hint-pill">Scroll to explore</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =======================
+     Teaser (Premium Card)
+     ======================= -->
+<section class="section" id="teaser-sec">
+  <div class="container is-max-widescreen">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+
+        <div class="premium-card">
+          <div class="content has-text-justified">
+            <div class="image-container">
+              <img src="./static/images/FIG1.png" class="interpolation-image" alt="Pipeline comparison"/>
+            </div>
+            <div class="figure-caption">
+              <span class="tag">Figure 1</span>
+              <strong>Comparison of pipelines for 3D world generation.</strong>
+              (a) Appearance-only generation.
+              (b) Joint geometry+appearance diffusion.
+              (c) <strong>Geometry-Then-Appearance (GTA)</strong>: estimate geometry first, then synthesize appearance conditioned on geometry.
+            </div>
+
+            <div class="spacer-16"></div>
+
+            <video class="video-block" autoplay muted loop playsinline>
+              <source src="./static/videos/Teaser_videos/Teaser_video.mp4" type="video/mp4">
+            </video>
+
+            <div class="figure-caption">
+              <span class="tag">Teaser</span>
+              Our method follows a <strong>G</strong>eometry-<strong>T</strong>hen-<strong>A</strong>ppearance paradigm (<strong>GTA</strong>): it first infers a globally consistent geometric scaffold and then uses it to guide high-fidelity appearance synthesis, producing realistic and cross-view consistent 3D worlds from a single image.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =======================
+     Results Carousel
+     ======================= -->
+<section class="section is-light" id="results">
+  <div class="container is-max-widescreen">
+
+    <div class="premium-card content" style="margin-bottom: 16px;">
+      <p style="margin:0;">
+        <strong>Results.</strong> Browse additional examples in the carousel below.
+      </p>
+    </div>
+
+    <div id="results-carousel" class="carousel results-carousel">
+      <div class="item">
+        <video class="video-block" autoplay controls muted loop playsinline>
+          <source src="./static/videos/Video_results_1/video_001.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video class="video-block" autoplay controls muted loop playsinline>
+          <source src="./static/videos/Video_results_1/video_002.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video class="video-block" autoplay controls muted loop playsinline>
+          <source src="./static/videos/Video_results_1/video_003.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video class="video-block" autoplay controls muted loop playsinline>
+          <source src="./static/videos/Video_results_1/video_004.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video class="video-block" autoplay controls muted loop playsinline>
+          <source src="./static/videos/Video_results_1/video_005.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video class="video-block" autoplay controls muted loop playsinline>
+          <source src="./static/videos/Video_results_1/video_006.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video class="video-block" autoplay controls muted loop playsinline>
+          <source src="./static/videos/Video_results_1/video_007.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video class="video-block" autoplay controls muted loop playsinline>
+          <source src="./static/videos/Video_results_1/video_008.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video class="video-block" autoplay controls muted loop playsinline>
+          <source src="./static/videos/Video_results_1/video_009.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video class="video-block" autoplay controls muted loop playsinline>
+          <source src="./static/videos/Video_results_1/video_010.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video class="video-block" autoplay controls muted loop playsinline>
+          <source src="./static/videos/Video_results_1/video_011.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video class="video-block" autoplay controls muted loop playsinline>
+          <source src="./static/videos/Video_results_1/video_012.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="item">
+        <video class="video-block" autoplay controls muted loop playsinline>
+          <source src="./static/videos/Video_results_1/video_013.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- =======================
+     Abstract
+     ======================= -->
+<section class="section" id="abstract">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="premium-card content has-text-justified">
+          <p>
+            Recent developments in generative models and large-scale datasets have substantially advanced 3D scene generation, facilitating a broad range of domains including spatial intelligence, embodied intelligence, and world modeling. While achieving remarkable progress, existing approaches to 3D scene generation typically prioritize appearance prediction with limited modeling of the underlying geometry, leading to issues such as unreliable scene structure estimation and degraded cross-view consistency.
+            To address these limitations, motivated by the coarse-to-fine nature of human visual perception, we propose <strong>GTA</strong>, a novel image-to-3D scene generation method following a
+            <strong>G</strong>eometry-<strong>T</strong>hen-<strong>A</strong>ppearance paradigm. Specifically, given a single input image, to improve the structural fidelity of synthesized 3D scenes, GTA adopts a two-stage framework with two dedicated video diffusion models, which first generate coarse geometric structure from novel viewpoints and then synthesize fine-grained appearance conditioned on the predicted geometry.
+            To further enhance cross-view appearance consistency, we introduce a random latent shuffle strategy during the training process, along with a test-time scaling scheme that improves perceptual quality without compromising quantitative performance. Extensive experiments demonstrate that our proposed method consistently outperforms existing approaches in terms of fidelity, visual quality, and geometric accuracy.
+            Moreover, GTA is shown to be effective as a general enhancement module that further improves the generation quality of existing image-to-3D scene pipelines, while also supporting multiple downstream applications and exhibiting favorable data efficiency during model training, highlighting its versatility and broad applicability.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =======================
+     Method
+     ======================= -->
+<section class="section" id="method">
+  <div class="container is-max-widescreen">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Method</h2>
+
+        <div class="premium-card content has-text-justified">
+          <div class="image-container">
+            <img src="./static/images/FIG2.png" class="interpolation-image" alt="GTA pipeline"/>
+          </div>
+          <div class="figure-caption">
+            <span class="tag">(a)</span>
+            <strong>Geometry-then-appearance video diffusion.</strong>
+            Starting from a single input image, we first perform geometry video diffusion to generate view-consistent multi-view depth via depth-based warping. Conditioned on the predicted geometry, the appearance video diffusion synthesizes coherent novel-view RGB video with fine-grained textures.
+          </div>
+
+          <div class="spacer-16"></div>
+
+          <div class="image-container">
+            <img src="./static/images/FIG3.png" class="interpolation-image" alt="Random latent shuffle"/>
+          </div>
+          <div class="figure-caption">
+            <span class="tag">(b)</span>
+            <strong>Random latent shuffle.</strong>
+            During training, latent representations of target views are randomly permuted with probability <em>p</em>. The same permutation is applied to both predicted and ground-truth latents, preserving supervision while discouraging view-order–dependent correlations.
+          </div>
+
+          <div class="spacer-16"></div>
+
+          <div class="image-container">
+            <img src="./static/images/FIG4.png" class="interpolation-image" alt="Test-time scaling"/>
+          </div>
+          <div class="figure-caption">
+            <span class="tag">(c)</span>
+            <strong>Test-time scaling.</strong>
+            A subset of reliable views is progressively selected and reprojected to refine partial observations. Through masked warping, reliable regions are fixed while unreliable ones are suppressed, enabling stable coarse-to-fine synthesis with improved cross-view consistency.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =======================
+     Experiments
+     ======================= -->
+<section class="section" id="experiments">
+  <div class="container is-max-widescreen">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+
+        <h2 class="title is-3">Experiments</h2>
+
+        <h3 class="title is-4 has-text-left">• Quantitative comparisons with state-of-the-art methods.</h3>
+        <div class="premium-card content has-text-justified">
+          <div class="image-container">
+            <img src="./static/images/FIG5.png" class="interpolation-image" alt="Quantitative comparisons"/>
+          </div>
+          <div class="figure-caption">
+            <span class="tag">Table</span>
+            <strong>Quantitative comparison across fidelity, perceptual quality, and geometric accuracy on DL3DV and RealEstate.</strong>
+            ↑ / ↓ indicates higher / lower is better. Best, second-best, third-best are highlighted in red, orange, yellow.
+            All results are reported using single-pass inference without test-time scaling.
+          </div>
+        </div>
+
+        <div class="spacer-24"></div>
+
+        <h3 class="title is-4 has-text-left">• Qualitative comparisons with state-of-the-art methods.</h3>
+
+        <!-- One video per row (large & impressive) -->
+        <div class="stack-videos">
+          <video class="video-block" autoplay muted loop playsinline controls>
+            <source src="./static/videos/Video_results_2/video_001.mp4" type="video/mp4">
+          </video>
+          <video class="video-block" autoplay muted loop playsinline controls>
+            <source src="./static/videos/Video_results_2/video_002.mp4" type="video/mp4">
+          </video>
+          <video class="video-block" autoplay muted loop playsinline controls>
+            <source src="./static/videos/Video_results_2/video_003.mp4" type="video/mp4">
+          </video>
+          <video class="video-block" autoplay muted loop playsinline controls>
+            <source src="./static/videos/Video_results_2/video_004.mp4" type="video/mp4">
+          </video>
+          <video class="video-block" autoplay muted loop playsinline controls>
+            <source src="./static/videos/Video_results_2/video_005.mp4" type="video/mp4">
+          </video>
+          <video class="video-block" autoplay muted loop playsinline controls>
+            <source src="./static/videos/Video_results_2/video_006.mp4" type="video/mp4">
+          </video>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =======================
+     Ablation Studies
+     ======================= -->
+<section class="section" id="ablation">
+  <div class="container is-max-widescreen">
+    <div class="columns is-centered">
+      <div class="column is-full">
+
+        <h2 class="title is-3 has-text-left">Ablation Studies</h2>
+
+        <div class="premium-card">
+
+          <h3 class="title is-4 has-text-left">• Geometry then appearance video diffusion.</h3>
+          <div class="stack-videos">
+            <video class="video-block" autoplay muted loop playsinline controls>
+              <source src="./static/videos/Video_results_3/video_001.mp4" type="video/mp4">
+            </video>
+            <video class="video-block" autoplay muted loop playsinline controls>
+              <source src="./static/videos/Video_results_3/video_002.mp4" type="video/mp4">
+            </video>
+          </div>
+
+          <div class="spacer-24"></div>
+
+          <h3 class="title is-4 has-text-left">• Random latent shuffle.</h3>
+          <div class="stack-videos">
+            <video class="video-block" autoplay muted loop playsinline controls>
+              <source src="./static/videos/Video_results_3/video_003.mp4" type="video/mp4">
+            </video>
+            <video class="video-block" autoplay muted loop playsinline controls>
+              <source src="./static/videos/Video_results_3/video_004.mp4" type="video/mp4">
+            </video>
+          </div>
+
+          <div class="spacer-24"></div>
+
+          <h3 class="title is-4 has-text-left">• Test-time scaling.</h3>
+          <div class="stack-videos">
+            <video class="video-block" autoplay muted loop playsinline controls>
+              <source src="./static/videos/Video_results_3/video_005.mp4" type="video/mp4">
+            </video>
+            <video class="video-block" autoplay muted loop playsinline controls>
+              <source src="./static/videos/Video_results_3/video_006.mp4" type="video/mp4">
+            </video>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =======================
+     Enhancement
+     ======================= -->
+<section class="section" id="enhancement">
+  <div class="container is-max-widescreen">
+    <div class="columns is-centered">
+      <div class="column is-full">
+
+        <h2 class="title is-3 has-text-left">Post-doc enhancement</h2>
+
+        <div class="premium-card">
+          <div class="stack-videos">
+            <video class="video-block" autoplay muted loop playsinline controls>
+              <source src="./static/videos/Video_results_4/video_001.mp4" type="video/mp4">
+            </video>
+            <video class="video-block" autoplay muted loop playsinline controls>
+              <source src="./static/videos/Video_results_4/video_002.mp4" type="video/mp4">
+            </video>
+            <video class="video-block" autoplay muted loop playsinline controls>
+              <source src="./static/videos/Video_results_4/video_003.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =======================
+     Applications
+     ======================= -->
+<section class="section" id="applications">
+  <div class="container is-max-widescreen">
+    <div class="columns is-centered">
+      <div class="column is-full">
+
+        <h2 class="title is-3 has-text-left">Applications on downstream tasks.</h2>
+
+        <div class="premium-card">
+
+          <h3 class="title is-4 has-text-left">• 3D scene editing.</h3>
+          <div class="stack-videos">
+            <video class="video-block" autoplay muted loop playsinline controls>
+              <source src="./static/videos/Video_results_5/video_001.mp4" type="video/mp4">
+            </video>
+            <video class="video-block" autoplay muted loop playsinline controls>
+              <source src="./static/videos/Video_results_5/video_002.mp4" type="video/mp4">
+            </video>
+          </div>
+
+          <div class="spacer-24"></div>
+
+          <h3 class="title is-4 has-text-left">• Video depth estimation.</h3>
+          <div class="stack-videos">
+            <video class="video-block" autoplay muted loop playsinline controls>
+              <source src="./static/videos/Video_results_5/video_003.mp4" type="video/mp4">
+            </video>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =======================
+     Data Efficiency
+     ======================= -->
+<section class="section" id="dataeff">
+  <div class="container is-max-widescreen">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+
+        <h2 class="title is-3 has-text-left">Data efficiency.</h2>
+
+        <div class="premium-card content has-text-justified">
+          <div class="image-container">
+            <img src="./static/images/FIG6.png" class="interpolation-image" alt="Data efficiency"/>
+          </div>
+          <div class="figure-caption">
+            <span class="tag">Figure</span>
+            <strong>Data efficiency comparison.</strong>
+            Our method achieves comparable or even better performance than state-of-the-art approaches with <em>an order of magnitude</em> fewer training samples, and continues to improve steadily as the training data scale increases.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =======================
+     BibTeX
+     ======================= -->
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3">BibTeX</h2>
+    <div class="premium-card">
+      <pre><code>@article{zhu2026gta,
+  author    = {Zhu, Hanxin and Wang, Cong and Tu, Peiyan and Luo, Jiayi and He, Tianyu and Jin Xin and Chen, Zhibo},
+  title     = {GTA: Advancing Image-to-3D World Generation via Geometry Then Appearance Video Diffusion},
+  journal   = {arXiv},
+  year      = {2026},
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- =======================
+     Footer
+     ======================= -->
+<footer class="footer premium-footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+            You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br>
+            This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">
+            Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Back to top -->
+<button id="backToTop" class="back-to-top" aria-label="Back to top">
+  ↑ Top
+</button>
+
+</body>
+</html>
